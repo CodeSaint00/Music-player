@@ -1,8 +1,53 @@
-import { useState } from "react";
+import { useState, useReducer } from "react";
 import Playlist from "./components/playlist";
 import "./App.css";
 
 function App() {
+  const newPlaylist = [];
+
+  function playlistReducer(playlist, action) {
+    switch (action.type) {
+      case "ADD_SONG": {
+        const songToAdd = action.payload;
+        if (!songToAdd || !songToAdd.title || !songToAdd.artist || !songToAdd.duration) {
+          alert("Fill in All Details"); 
+          return playlist;
+        }
+        return [...playlist, songToAdd];
+      }
+      case "REMOVE_SONG": {
+        return playlist.filter((song) => song.id !== action.payload);
+      }
+      case "CLEAR_ALL_SONGS": {
+        return [];
+      }
+      case "MOVE_LEFT": {
+        const index = playlist.findIndex((song) => song.id === action.payload);
+        if (index > 0) {
+          const newState = [...playlist];
+          const [movedSong] = newState.splice(index, 1);
+          newState.splice(index - 1, 0, movedSong);
+          return newState;
+        } else {
+          return playlist;
+        }
+      }
+      case "MOVE_RIGHT": {
+        const index = playlist.findIndex((song) => song.id === action.payload);
+        if (index < playlist.length - 1) {
+          const newState = [...playlist];
+          const [movedSong] = newState.splice(index, 1);
+          newState.splice(index + 1, 0, movedSong);
+          return newState;
+        } else {
+          return playlist;
+        }
+      }
+    }
+  }
+
+  const [playlist, dispatch] = useReducer(playlistReducer, newPlaylist);
+
   const [song, setSong] = useState({
     id: Date.now(),
     img: "dis.png",
@@ -10,53 +55,33 @@ function App() {
     artist: "",
     duration: "",
   });
-  const [songs, setSongs] = useState([]);
-
-  const handleAddSong = (e) => {
-    e.preventDefault();
-    console.log("Song added:", song);
-    // Here you can add logic to actually add the song to a playlist or database
-    if (!song.title || !song.artist || !song.duration) {
-      alert("Please fill in all fields before adding a song.");
-    } else {
-      setSongs([
-        ...songs,
-        {
-          id: Date.now(),
-          title: song.title,
-          artist: song.artist,
-          duration: song.duration,
-          img: "dis.png",
-        },
-      ]);
-      setSong({
-        title: "",
-        artist: "",
-        duration: "",
-      });
-    }
-  };
-  const handleReset = (e) => {
-    e.preventDefault();
-    setSong({
-      title: "",
-      artist: "",
-      duration: "",
-    });
-  };
-
-  const clearList = () => {
-    setSongs([]);
-  };
-  const removeSong = (id) => {
-    setSongs(songs.filter((song) => song.id !== id));
-  };
 
   return (
     <div className="App">
       <h1>Music Playlist Adder</h1>
       <div className="body">
-        <form onSubmit={handleAddSong} onReset={handleReset}>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            dispatch({ type: "ADD_SONG", payload: song });
+            setSong({
+              id: Date.now(),
+              img: "dis.png",
+              title: "",
+              artist: "",
+              duration: "",
+            });
+          }}
+          onReset={() =>
+            setSong({
+              id: Date.now(),
+              img: "dis.png",
+              title: "",
+              artist: "",
+              duration: "",
+            })
+          }
+        >
           <input
             type="text"
             value={song.title}
@@ -91,9 +116,8 @@ function App() {
           </div>
         </form>
         <Playlist
-          songs={songs}
-          clearList={clearList}
-          removeSong={removeSong}
+          newPlaylist={playlist}
+          dispatch={dispatch}
           className="playlist"
         />
       </div>
