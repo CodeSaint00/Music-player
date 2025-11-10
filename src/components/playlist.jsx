@@ -1,11 +1,11 @@
 import "./playLIst.css";
 
-function Playlist({ newPlaylist, dispatch }) {
+function Playlist({ playlist, dispatch }) {
   return (
     <div className="playlist">
       <h2>Playlist</h2>
       <div className="playList">
-        {newPlaylist.map((song) => (
+        {playlist.map((song) => (
           <div key={song.id} className="songItem">
             <img src={song.img} alt="" />
             <div className="songDetails">
@@ -18,7 +18,7 @@ function Playlist({ newPlaylist, dispatch }) {
             <button onClick={() => dispatch({ type: 'MOVE_RIGHT', payload: song.id })} className="right">➡️</button>
           </div>
         ))}
-        {newPlaylist.length === 0 && (
+        {playlist.length === 0 && (
           <p className="empty-message">No songs in playlist yet</p>
         )}
       </div>

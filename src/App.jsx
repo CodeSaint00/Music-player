@@ -1,16 +1,20 @@
-import { useState, useReducer } from "react";
+import { useState, useReducer, useEffect } from "react";
 import Playlist from "./components/playlist";
 import "./App.css";
+import { setItem, getItem } from "./utils/localStorage";
 
 function App() {
-  const newPlaylist = [];
-
   function playlistReducer(playlist, action) {
     switch (action.type) {
       case "ADD_SONG": {
         const songToAdd = action.payload;
-        if (!songToAdd || !songToAdd.title || !songToAdd.artist || !songToAdd.duration) {
-          alert("Fill in All Details"); 
+        if (
+          !songToAdd ||
+          !songToAdd.title ||
+          !songToAdd.artist ||
+          !songToAdd.duration
+        ) {
+          alert("Fill in All Details");
           return playlist;
         }
         return [...playlist, songToAdd];
@@ -46,15 +50,31 @@ function App() {
     }
   }
 
-  const [playlist, dispatch] = useReducer(playlistReducer, newPlaylist);
-
-  const [song, setSong] = useState({
-    id: Date.now(),
-    img: "dis.png",
-    title: "",
-    artist: "",
-    duration: "",
+  const [playlist, dispatch] = useReducer(playlistReducer,[], () => {
+    const saved = getItem("playlist");
+    return saved || [];
   });
+  
+  useEffect(()=> {
+    setItem('playlist', playlist)
+  }, [playlist])
+
+  const [song, setSong] = useState(() => {
+    const item = getItem("song");
+    return (
+      item || {
+        id: Date.now(),
+        img: "dis.png",
+        title: "",
+        artist: "",
+        duration: "",
+      }
+    );
+  });
+
+  useEffect(() => {
+    setItem("song", song);
+  }, [song]);
 
   return (
     <div className="App">
@@ -116,7 +136,7 @@ function App() {
           </div>
         </form>
         <Playlist
-          newPlaylist={playlist}
+          playlist={playlist}
           dispatch={dispatch}
           className="playlist"
         />
